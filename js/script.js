@@ -14,6 +14,16 @@ document.addEventListener("DOMContentLoaded", () => {
         $(".cv-prenom").textContent = $(".input-prenom").value || "Prénom";
         $(".cv-profession").textContent = $(".input-profession").value || "Profession";
         $(".cv-description").textContent = $(".input-description").value || "Description...";
+        
+        // Mise à jour de la section Contact avec icônes
+        const mail = $(".input-mail").value;
+        const tel = $(".input-tel").value;
+        const ville = $(".input-ville").value;
+
+        // Le titre du contact s'affiche seulement si le texte existe
+        $(".cv-mail").innerHTML = mail ? `<strong>Email :</strong> ${mail}` : "";
+        $(".cv-tel").innerHTML = tel ? `<strong>Tél :</strong> ${tel}` : "";
+        $(".cv-ville").innerHTML = ville ? `<strong>Ville :</strong> ${ville}` : "";
     };
 
     // Section Expériences
@@ -45,7 +55,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 <div class="mb-3">
                 <strong>${poste}</strong><br>
                 <small class="text-secondary">${details}</small>
-                <p class="mb-0" style="white-space: pre-line; font-size: 0.9em;">${desc}</p>
+                <p class="mb-0">${desc}</p>
                 </div>`;
             }
         });
@@ -80,7 +90,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 <div class="mb-3">
                     <strong>${diplome}</strong><br>
                     <small class="text-secondary">${details}</small>
-                    <p class="mb-0" style="white-space: pre-line; font-size: 0.9em;">${desc}</p>
+                    <p class="mb-0">${desc}</p>
                 </div>`;
             }
         });
@@ -115,7 +125,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.addEventListener("input", (e) => {
         if (e.target.closest(".experience-item")) updateExperience();
         if (e.target.closest(".formation-item")) updateFormation();
-        if (e.target.matches(".input-nom, .input-prenom, .input-profession, .input-description")) updateGeneral();
+        if (e.target.matches(".input-nom, .input-prenom, .input-profession, .input-description, .input-mail, .input-tel, .input-ville")) updateGeneral();
     });
 
     document.addEventListener("click", (e) => {
@@ -165,18 +175,26 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Télécharge le PDF quand on appuie sur le boutton
     $(".download-pdf-btn").onclick = () => {
-        const form = document.createElement("form");
-        form.method = "POST";
-        form.action = "export.php";
+        // Valide les champs required
+        const form = $("#cvForm");
+        if (!form.checkValidity()) {
+            alert("Veuillez remplir tous les champs obligatoires !");
+            form.reportValidity();
+            return;
+        }
+        
+        const pdfForm = document.createElement("form");
+        pdfForm.method = "POST";
+        pdfForm.action = "export.php";
         const input = document.createElement("input");
         input.type = "hidden";
         input.name = "cvhtml";
         input.value = $(".cv-preview-container").innerHTML;
-        form.appendChild(input);
-        document.body.appendChild(form);
-        form.submit();
-        document.body.removeChild(form);
-    };
+        pdfForm.appendChild(input);
+        document.body.appendChild(pdfForm);
+        pdfForm.submit();
+        document.body.removeChild(pdfForm);
+    }
 
     // Réinitialiser la page quand on appuie sur le bouton
     $(".reset-btn").onclick = () => { if (confirm("Réinitialiser tout ?")) location.reload(); };
